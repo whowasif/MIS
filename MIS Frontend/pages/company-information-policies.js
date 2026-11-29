@@ -59,7 +59,7 @@ const CompanyInformationPolicies = ({ clientProjects = [] }) => {
         <main className="company-main">
           <ScatteredAbout
             title="Who we are"
-            body="Since 2007, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements."
+            body="Founded in 2018, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements. Our founder has been in the IT business since 2007."
             cta={{ label: 'Talk to our team', href: '/contact' }}
             images={ABOUT_IMAGES}
           />
@@ -69,7 +69,7 @@ const CompanyInformationPolicies = ({ clientProjects = [] }) => {
               <header className="page-header page-header-continue">
                 <p className="eyebrow">Company Information</p>
                 <h2>Built around your requirements</h2>
-                <p>For over 18 years we have helped customers exploit new opportunities with end-to-end products and solutions. Our focus is a superior customer value proposition — always devoted to the best services and products.</p>
+                <p>With leadership rooted in IT since 2007, we help customers seize new opportunities with end-to-end products and solutions. Our focus is a superior customer value proposition — always devoted to the best services and products.</p>
               </header>
 
               <div className="mission-grid">

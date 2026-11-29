@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST={"../components/admin/TableManagerModern.jsx -> react-quill":{id:1167,files:["static/chunks/eabe11fc.f5134b1ad71d269f.js","static/chunks/156.9dc9a66d866ae5e6.js"]}};
+self.__REACT_LOADABLE_MANIFEST={"../components/admin/TableManagerModern.jsx -> react-quill":{id:1167,files:["static/chunks/eabe11fc.304c76d006f4116e.js","static/chunks/7127.d32da8066e58f379.js"]}};

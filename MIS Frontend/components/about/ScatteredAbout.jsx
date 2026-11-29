@@ -65,7 +65,7 @@ function Copy({ title, body, cta }) {
 
 const ScatteredAbout = ({
   title = 'Who we are',
-  body = 'Since 2007, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements.',
+  body = 'Founded in 2018, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements. Our founder has been in the IT business since 2007.',
   cta = { label: 'Contact us', href: '/contact' },
   images = [],
 }) => {

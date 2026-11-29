@@ -16,21 +16,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(997);
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var styled_jsx_style__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(9816);
-/* harmony import */ var styled_jsx_style__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(styled_jsx_style__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(6689);
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var next_head__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(968);
-/* harmony import */ var next_head__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(next_head__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var next_link__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(1664);
-/* harmony import */ var next_link__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(next_link__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _components_navigation__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(2097);
-/* harmony import */ var _components_footer__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(6151);
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_components_footer__WEBPACK_IMPORTED_MODULE_6__]);
-_components_footer__WEBPACK_IMPORTED_MODULE_6__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__)[0];
-
-
-
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(6689);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var next_link__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(1664);
+/* harmony import */ var next_link__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(next_link__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(705);
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__]);
+_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__)[0];
 
 
 
@@ -55,483 +47,392 @@ const fallbackServices = [
         description: "Project-based setup and commissioning for IT hardware, network, and corporate rollouts."
     }, 
 ];
-const MetricCounter = ({ end , suffix , label  })=>{
-    const { 0: count , 1: setCount  } = (0,react__WEBPACK_IMPORTED_MODULE_2__.useState)(0);
-    const { 0: hasAnimated , 1: setHasAnimated  } = (0,react__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
-    const ref = (0,react__WEBPACK_IMPORTED_MODULE_2__.useRef)(null);
-    (0,react__WEBPACK_IMPORTED_MODULE_2__.useEffect)(()=>{
-        const observer = new IntersectionObserver(([entry])=>{
-            if (entry.isIntersecting && !hasAnimated) {
-                setHasAnimated(true);
-                const duration = 1600;
-                const startTime = performance.now();
-                const animate = (currentTime)=>{
-                    const elapsed = currentTime - startTime;
-                    const progress = Math.min(elapsed / duration, 1);
-                    const eased = 1 - Math.pow(1 - progress, 3);
-                    setCount(Math.floor(eased * end));
-                    if (progress < 1) requestAnimationFrame(animate);
-                };
-                requestAnimationFrame(animate);
-            }
-        }, {
-            threshold: 0.3
-        });
-        if (ref.current) observer.observe(ref.current);
-        return ()=>observer.disconnect();
-    }, [
-        hasAnimated,
-        end
-    ]);
-    return /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-        className: "ms-metric",
-        ref: ref,
-        children: [
-            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("span", {
-                className: "ms-metric-value",
-                children: [
-                    count,
-                    suffix
-                ]
-            }),
-            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                className: "ms-metric-label",
-                children: label
-            })
-        ]
-    });
+const covered = [
+    "Desktop & Laptop Systems",
+    "Servers & Storage",
+    "Network Switches & Routers",
+    "Printers & Peripherals",
+    "CCTV & Security Systems",
+    "UPS & Power Solutions",
+    "Software & OS Issues",
+    "Data Backup & Recovery", 
+];
+/* Unique Unsplash assets for this page only (not shared with digital / enterprise). */ const IMG = {
+    hero: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1800&q=80",
+    storyA: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=80",
+    storyB: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1400&q=80",
+    methodIntro: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1400&q=80",
+    step1: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80",
+    step2: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=900&q=80",
+    step3: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80",
+    step4: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=80"
 };
 const MaintenanceSupport = ({ services =[]  })=>{
     const supportItems = Array.isArray(services) && services.length > 0 ? services : fallbackServices;
-    return /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [
-            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                className: "jsx-7a876af55694356d" + " " + "ms-page",
+    const chapters = [
+        {
+            id: "story",
+            num: "01",
+            label: "Story",
+            title: "Monitor first. Repair fast. Hand over clean.",
+            lead: "Maintenance & Support is MIS Solution’s uptime practice — AMC with remote visibility, on-call engineers for hybrid fleets, and install projects documented for the next shift.",
+            content: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
                 children: [
-                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)((next_head__WEBPACK_IMPORTED_MODULE_3___default()), {
+                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.band */ .ZZ.band,
                         children: [
-                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("title", {
-                                className: "jsx-7a876af55694356d",
-                                children: "Maintenance & Support - MIS Solution"
-                            }),
-                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("meta", {
-                                property: "og:title",
-                                content: "Maintenance & Support - MIS Solution",
-                                className: "jsx-7a876af55694356d"
-                            }),
-                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("meta", {
-                                name: "description",
-                                content: "Reliable IT maintenance contracts, on-call repairs, troubleshooting, and project-based installation services.",
-                                className: "jsx-7a876af55694356d"
-                            })
-                        ]
-                    }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(_components_navigation__WEBPACK_IMPORTED_MODULE_5__/* ["default"] */ .Z, {}),
-                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("section", {
-                        className: "jsx-7a876af55694356d" + " " + "ms-hero",
-                        children: [
-                            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                className: "jsx-7a876af55694356d" + " " + "ms-hero-bg",
-                                children: [
-                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
-                                        src: "/maintenance%20support.png",
-                                        alt: "",
-                                        "aria-hidden": "true",
-                                        className: "jsx-7a876af55694356d"
-                                    }),
-                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
-                                        className: "jsx-7a876af55694356d" + " " + "ms-hero-overlay"
-                                    })
-                                ]
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandMedia */ .ZZ.bandMedia,
+                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
+                                    src: IMG.storyA,
+                                    alt: "Engineer performing preventive maintenance on equipment"
+                                })
                             }),
                             /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                className: "jsx-7a876af55694356d" + " " + "ms-hero-content",
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandCopy */ .ZZ.bandCopy,
                                 children: [
-                                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("nav", {
-                                        "aria-label": "Breadcrumb",
-                                        className: "jsx-7a876af55694356d" + " " + "ms-breadcrumb",
-                                        children: [
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_4___default()), {
-                                                href: "/",
-                                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Home"
-                                                })
-                                            }),
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                className: "jsx-7a876af55694356d",
-                                                children: "/"
-                                            }),
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_4___default()), {
-                                                href: "/core-it-solutions",
-                                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Core IT Solutions"
-                                                })
-                                            }),
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                className: "jsx-7a876af55694356d",
-                                                children: "/"
-                                            }),
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                className: "jsx-7a876af55694356d" + " " + "ms-breadcrumb-current",
-                                                children: "Maintenance & Support"
-                                            })
-                                        ]
-                                    }),
-                                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("h1", {
-                                        className: "jsx-7a876af55694356d",
-                                        children: [
-                                            "Maintenance &",
-                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("br", {
-                                                className: "jsx-7a876af55694356d"
-                                            }),
-                                            "Support Services"
-                                        ]
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
+                                        children: "Prevention with a live pulse"
                                     }),
                                     /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
-                                        className: "jsx-7a876af55694356d",
-                                        children: "Keep your IT infrastructure running at peak performance with our preventive maintenance, rapid response repairs, and professional installation services."
+                                        children: "Firmware baselines, patch windows, and health checks on endpoints, servers, and network gear — so failures show up as alerts and trends, not as a quiet floor that suddenly stops."
                                     })
                                 ]
                             })
                         ]
                     }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("section", {
-                        className: "jsx-7a876af55694356d" + " " + "ms-metrics-section",
-                        children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                            className: "jsx-7a876af55694356d" + " " + "ms-metrics-container",
+                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                        className: `${_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.band */ .ZZ.band} ${_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandReverse */ .ZZ.bandReverse}`,
+                        children: [
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandMedia */ .ZZ.bandMedia,
+                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
+                                    src: IMG.storyB,
+                                    alt: "Technician diagnosing hardware with diagnostic tools"
+                                })
+                            }),
+                            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandCopy */ .ZZ.bandCopy,
+                                children: [
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
+                                        children: "Human response when it matters"
+                                    }),
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
+                                        children: "On-call repairs for desktops, servers, CCTV, and switches — diagnose, replace, restore, and leave a clear trail so the next incident isn’t starting from zero."
+                                    })
+                                ]
+                            })
+                        ]
+                    })
+                ]
+            })
+        },
+        {
+            id: "plans",
+            num: "02",
+            label: "Plans",
+            title: "Support & maintenance plans",
+            lead: "Flexible coverage so systems stay healthy and teams stay productive.",
+            content: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceList */ .ZZ.serviceList,
+                children: supportItems.map((item)=>/*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_2___default()), {
+                        href: `/services/${encodeURIComponent(item.slug || item.id)}?type=service_maintenance`,
+                        children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("a", {
+                            className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceCard */ .ZZ.serviceCard,
                             children: [
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(MetricCounter, {
-                                    end: 4,
-                                    suffix: "hr",
-                                    label: "Avg. Response Time"
+                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                    className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceThumb */ .ZZ.serviceThumb,
+                                    children: item.iconUrl ? /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
+                                        src: item.iconUrl,
+                                        alt: ""
+                                    }) : /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceThumbLetter */ .ZZ.serviceThumbLetter,
+                                        children: item.name.charAt(0)
+                                    })
                                 }),
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(MetricCounter, {
-                                    end: 99,
-                                    suffix: "%",
-                                    label: "SLA Compliance"
-                                }),
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(MetricCounter, {
-                                    end: 500,
-                                    suffix: "+",
-                                    label: "Issues Resolved"
-                                }),
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(MetricCounter, {
-                                    end: 365,
-                                    suffix: "d",
-                                    label: "Coverage Available"
+                                /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                    className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceBody */ .ZZ.serviceBody,
+                                    children: [
+                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
+                                            children: item.name
+                                        }),
+                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
+                                            children: item.description
+                                        }),
+                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                            className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.serviceMore */ .ZZ.serviceMore,
+                                            children: "Learn more →"
+                                        })
+                                    ]
                                 })
                             ]
                         })
+                    }, item.id))
+            })
+        },
+        {
+            id: "coverage",
+            num: "03",
+            label: "Coverage",
+            title: "What our support covers",
+            lead: "End-to-end coverage across the IT ecosystem you already run.",
+            content: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.chipGrid */ .ZZ.chipGrid,
+                children: covered.map((label)=>/*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.chip */ .ZZ.chip,
+                        children: [
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.chipDot */ .ZZ.chipDot,
+                                "aria-hidden": "true"
+                            }),
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                children: label
+                            })
+                        ]
+                    }, label))
+            })
+        },
+        {
+            id: "method",
+            num: "04",
+            label: "Method",
+            title: "Support method for always-on floors",
+            lead: "From telemetry and AMC cadences to incident restore and clean handoff — a modern ops loop, not a vague “call us if it breaks.”",
+            content: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+                children: [
+                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.metrics */ .ZZ.metrics,
+                        style: {
+                            marginBottom: 28
+                        },
+                        children: [
+                            {
+                                value: "4hr",
+                                label: "Avg. Response Time"
+                            },
+                            {
+                                value: "99%",
+                                label: "SLA Compliance"
+                            },
+                            {
+                                value: "500+",
+                                label: "Issues Resolved"
+                            },
+                            {
+                                value: "365d",
+                                label: "Coverage Available"
+                            }, 
+                        ].map((m)=>/*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.metric */ .ZZ.metric,
+                                children: [
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.metricValue */ .ZZ.metricValue,
+                                        children: m.value
+                                    }),
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.metricLabel */ .ZZ.metricLabel,
+                                        children: m.label
+                                    })
+                                ]
+                            }, m.label))
                     }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("section", {
-                        className: "jsx-7a876af55694356d" + " " + "ms-services-section",
-                        children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                            className: "jsx-7a876af55694356d" + " " + "ms-services-container",
-                            children: [
-                                /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                    className: "jsx-7a876af55694356d" + " " + "ms-services-header",
-                                    children: [
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h2", {
-                                            className: "jsx-7a876af55694356d",
-                                            children: "Support & Maintenance Plans"
-                                        }),
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
-                                            className: "jsx-7a876af55694356d",
-                                            children: "Flexible service options designed to keep your systems healthy and your team productive."
+                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.band */ .ZZ.band,
+                        style: {
+                            marginBottom: 32
+                        },
+                        children: [
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandMedia */ .ZZ.bandMedia,
+                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
+                                    src: IMG.methodIntro,
+                                    alt: "Field engineer working with advanced industrial systems"
+                                })
+                            }),
+                            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.bandCopy */ .ZZ.bandCopy,
+                                children: [
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
+                                        children: "Runbooks over guesswork"
+                                    }),
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
+                                        children: "Every AMC and on-call engagement gets asset context, escalation paths, and close-out notes — so remote triage and on-site work share the same picture of your estate."
+                                    })
+                                ]
+                            })
+                        ]
+                    }),
+                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.framework */ .ZZ.framework,
+                        children: [
+                            {
+                                num: "01",
+                                phase: "Prevent",
+                                title: "Monitor & maintain",
+                                desc: "Scheduled checks, patch cadence, and health signals across endpoints and infrastructure before users feel the pain.",
+                                tags: [
+                                    "AMC",
+                                    "Patching",
+                                    "Health"
+                                ],
+                                image: IMG.step1,
+                                alt: "Team reviewing systems during preventive maintenance planning"
+                            },
+                            {
+                                num: "02",
+                                phase: "Respond",
+                                title: "Triage & dispatch",
+                                desc: "SLA clocks, remote diagnosis where possible, and the right engineer on site with the right spare path when hardware fails.",
+                                tags: [
+                                    "SLA",
+                                    "Remote",
+                                    "On-site"
+                                ],
+                                image: IMG.step2,
+                                alt: "Secure operations and incident response environment"
+                            },
+                            {
+                                num: "03",
+                                phase: "Restore",
+                                title: "Repair & verify",
+                                desc: "Fix, replace, re-image, or reconfigure — then verify network, backups, and security posture before declaring green.",
+                                tags: [
+                                    "Repair",
+                                    "Verify",
+                                    "Backup"
+                                ],
+                                image: IMG.step3,
+                                alt: "Professionals coordinating a technical restore"
+                            },
+                            {
+                                num: "04",
+                                phase: "Stabilize",
+                                title: "Handoff & improve",
+                                desc: "Documented close-out, recurring risk notes, and install projects that leave labeled, commissioned systems for the next shift.",
+                                tags: [
+                                    "Docs",
+                                    "Install",
+                                    "Improve"
+                                ],
+                                image: IMG.step4,
+                                alt: "Team collaborating on post-incident improvement"
+                            }, 
+                        ].map((step)=>/*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("article", {
+                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkStep */ .ZZ.frameworkStep,
+                                children: [
+                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkMedia */ .ZZ.frameworkMedia,
+                                        children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
+                                            src: step.image,
+                                            alt: step.alt
                                         })
-                                    ]
-                                }),
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
-                                    className: "jsx-7a876af55694356d" + " " + "ms-services-grid",
-                                    children: supportItems.map((item, idx)=>/*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_4___default()), {
-                                            href: `/services/${encodeURIComponent(item.slug || item.id)}?type=service_maintenance`,
-                                            children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("a", {
-                                                className: "jsx-7a876af55694356d" + " " + "ms-service-card",
+                                    }),
+                                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkBody */ .ZZ.frameworkBody,
+                                        children: [
+                                            /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkIndex */ .ZZ.frameworkIndex,
                                                 children: [
-                                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
-                                                        className: "jsx-7a876af55694356d" + " " + "ms-service-img",
-                                                        children: item.iconUrl ? /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("img", {
-                                                            src: item.iconUrl,
-                                                            alt: item.name,
-                                                            className: "jsx-7a876af55694356d"
-                                                        }) : /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                                            className: "jsx-7a876af55694356d" + " " + "ms-service-placeholder",
-                                                            children: [
-                                                                idx === 0 && /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("svg", {
-                                                                    width: "44",
-                                                                    height: "44",
-                                                                    viewBox: "0 0 24 24",
-                                                                    fill: "none",
-                                                                    stroke: "currentColor",
-                                                                    strokeWidth: "1.5",
-                                                                    className: "jsx-7a876af55694356d",
-                                                                    children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("path", {
-                                                                        d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
-                                                                        className: "jsx-7a876af55694356d"
-                                                                    })
-                                                                }),
-                                                                idx === 1 && /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("svg", {
-                                                                    width: "44",
-                                                                    height: "44",
-                                                                    viewBox: "0 0 24 24",
-                                                                    fill: "none",
-                                                                    stroke: "currentColor",
-                                                                    strokeWidth: "1.5",
-                                                                    className: "jsx-7a876af55694356d",
-                                                                    children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("path", {
-                                                                        d: "M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z",
-                                                                        className: "jsx-7a876af55694356d"
-                                                                    })
-                                                                }),
-                                                                idx === 2 && /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("svg", {
-                                                                    width: "44",
-                                                                    height: "44",
-                                                                    viewBox: "0 0 24 24",
-                                                                    fill: "none",
-                                                                    stroke: "currentColor",
-                                                                    strokeWidth: "1.5",
-                                                                    className: "jsx-7a876af55694356d",
-                                                                    children: [
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("rect", {
-                                                                            x: "1",
-                                                                            y: "3",
-                                                                            width: "15",
-                                                                            height: "13",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        }),
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("polygon", {
-                                                                            points: "16 8 20 8 23 11 23 16 16 16 16 8",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        }),
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("circle", {
-                                                                            cx: "5.5",
-                                                                            cy: "18.5",
-                                                                            r: "2.5",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        }),
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("circle", {
-                                                                            cx: "18.5",
-                                                                            cy: "18.5",
-                                                                            r: "2.5",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        })
-                                                                    ]
-                                                                }),
-                                                                idx > 2 && /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("svg", {
-                                                                    width: "44",
-                                                                    height: "44",
-                                                                    viewBox: "0 0 24 24",
-                                                                    fill: "none",
-                                                                    stroke: "currentColor",
-                                                                    strokeWidth: "1.5",
-                                                                    className: "jsx-7a876af55694356d",
-                                                                    children: [
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("circle", {
-                                                                            cx: "12",
-                                                                            cy: "12",
-                                                                            r: "10",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        }),
-                                                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("polyline", {
-                                                                            points: "12 6 12 12 16 14",
-                                                                            className: "jsx-7a876af55694356d"
-                                                                        })
-                                                                    ]
-                                                                })
-                                                            ]
-                                                        })
+                                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkNum */ .ZZ.frameworkNum,
+                                                        children: step.num
                                                     }),
-                                                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                                        className: "jsx-7a876af55694356d" + " " + "ms-service-body",
-                                                        children: [
-                                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
-                                                                className: "jsx-7a876af55694356d",
-                                                                children: item.name
-                                                            }),
-                                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
-                                                                className: "jsx-7a876af55694356d",
-                                                                children: item.description
-                                                            }),
-                                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                                className: "jsx-7a876af55694356d" + " " + "ms-service-link",
-                                                                children: "Learn More →"
-                                                            })
-                                                        ]
+                                                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkPhase */ .ZZ.frameworkPhase,
+                                                        children: step.phase
                                                     })
                                                 ]
+                                            }),
+                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h3", {
+                                                children: step.title
+                                            }),
+                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
+                                                children: step.desc
+                                            }),
+                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("div", {
+                                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkTags */ .ZZ.frameworkTags,
+                                                children: step.tags.map((tag)=>/*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkTag */ .ZZ.frameworkTag,
+                                                        children: tag
+                                                    }, tag))
+                                            }),
+                                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
+                                                className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.frameworkWatermark */ .ZZ.frameworkWatermark,
+                                                "aria-hidden": "true",
+                                                children: step.num
                                             })
-                                        }, item.id))
-                                })
-                            ]
-                        })
-                    }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("section", {
-                        className: "jsx-7a876af55694356d" + " " + "ms-covered-section",
-                        children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                            className: "jsx-7a876af55694356d" + " " + "ms-covered-container",
-                            children: [
-                                /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-header",
-                                    children: [
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h2", {
-                                            className: "jsx-7a876af55694356d",
-                                            children: "What Our Support Covers"
-                                        }),
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
-                                            className: "jsx-7a876af55694356d",
-                                            children: "End-to-end coverage for your complete IT ecosystem."
-                                        })
-                                    ]
-                                }),
-                                /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-grid",
-                                    children: [
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Desktop & Laptop Systems"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Servers & Storage"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Network Switches & Routers"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Printers & Peripherals"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "CCTV & Security Systems"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "UPS & Power Solutions"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Software & OS Issues"
-                                                })
-                                            ]
-                                        }),
-                                        /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                            className: "jsx-7a876af55694356d" + " " + "ms-covered-item",
-                                            children: [
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d" + " " + "ms-covered-dot"
-                                                }),
-                                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("span", {
-                                                    className: "jsx-7a876af55694356d",
-                                                    children: "Data Backup & Recovery"
-                                                })
-                                            ]
-                                        })
-                                    ]
-                                })
-                            ]
-                        })
-                    }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("section", {
-                        className: "jsx-7a876af55694356d" + " " + "ms-cta-section",
-                        children: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                            className: "jsx-7a876af55694356d" + " " + "ms-cta-container",
-                            children: [
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h2", {
-                                    className: "jsx-7a876af55694356d",
-                                    children: "Need Reliable IT Support?"
-                                }),
-                                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
-                                    className: "jsx-7a876af55694356d",
-                                    children: "Get a customized maintenance plan that fits your operations and budget."
-                                }),
-                                /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
-                                    className: "jsx-7a876af55694356d" + " " + "ms-cta-buttons",
-                                    children: [
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_4___default()), {
-                                            href: "/request-custom-quote",
-                                            children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
-                                                className: "jsx-7a876af55694356d" + " " + "ms-cta-btn ms-cta-primary",
-                                                children: "Get a Support Quote"
-                                            })
-                                        }),
-                                        /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_4___default()), {
-                                            href: "/contact",
-                                            children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
-                                                className: "jsx-7a876af55694356d" + " " + "ms-cta-btn ms-cta-secondary",
-                                                children: "Contact Support Team"
-                                            })
-                                        })
-                                    ]
-                                })
-                            ]
-                        })
-                    }),
-                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(_components_footer__WEBPACK_IMPORTED_MODULE_6__/* ["default"] */ .Z, {})
+                                        ]
+                                    })
+                                ]
+                            }, step.num))
+                    })
                 ]
-            }),
-            react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((styled_jsx_style__WEBPACK_IMPORTED_MODULE_1___default()), {
-                id: "7a876af55694356d",
-                children: '.ms-page.jsx-7a876af55694356d{width:100%;min-height:100vh}.ms-hero.jsx-7a876af55694356d{position:relative;min-height:420px;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:end;-webkit-align-items:flex-end;-moz-box-align:end;-ms-flex-align:end;align-items:flex-end}.ms-hero-bg.jsx-7a876af55694356d{position:absolute;inset:0}.ms-hero-bg.jsx-7a876af55694356d img.jsx-7a876af55694356d{width:100%;height:100%;-o-object-fit:cover;object-fit:cover}.ms-hero-overlay.jsx-7a876af55694356d{position:absolute;inset:0;background:-webkit-linear-gradient(bottom,rgba(10,16,27,.95)0%,rgba(10,16,27,.6)50%,rgba(10,16,27,.3)100%);background:-moz-linear-gradient(bottom,rgba(10,16,27,.95)0%,rgba(10,16,27,.6)50%,rgba(10,16,27,.3)100%);background:-o-linear-gradient(bottom,rgba(10,16,27,.95)0%,rgba(10,16,27,.6)50%,rgba(10,16,27,.3)100%);background:linear-gradient(to top,rgba(10,16,27,.95)0%,rgba(10,16,27,.6)50%,rgba(10,16,27,.3)100%)}.ms-hero-content.jsx-7a876af55694356d{position:relative;z-index:1;max-width:800px;padding:60px 32px 48px}.ms-breadcrumb.jsx-7a876af55694356d{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;gap:8px;font-size:13px;margin-bottom:16px;-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap}.ms-breadcrumb.jsx-7a876af55694356d a{color:rgba(255,255,255,.7);text-decoration:none;font-weight:500;-webkit-transition:color.15s;-moz-transition:color.15s;-o-transition:color.15s;transition:color.15s}.ms-breadcrumb.jsx-7a876af55694356d a:hover{color:#f7e500}.ms-breadcrumb.jsx-7a876af55694356d span.jsx-7a876af55694356d{color:rgba(255,255,255,.4)}.ms-breadcrumb-current.jsx-7a876af55694356d{color:#f7e500;font-weight:600}.ms-hero-content.jsx-7a876af55694356d h1.jsx-7a876af55694356d{margin:0;font-size:clamp(32px,5vw,48px);font-weight:800;color:#fff;line-height:1.1}.ms-hero-content.jsx-7a876af55694356d p.jsx-7a876af55694356d{margin:14px 0 0;font-size:17px;color:rgba(255,255,255,.7);line-height:1.6;max-width:600px}.ms-metrics-section.jsx-7a876af55694356d{padding:0 24px;margin-top:-1px;background:#0a101b}.ms-metrics-container.jsx-7a876af55694356d{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:36px 0;border-top:1px solid rgba(255,255,255,.08)}.ms-metric.jsx-7a876af55694356d{text-align:center}.ms-metric-value.jsx-7a876af55694356d{display:block;font-size:28px;font-weight:800;color:#f7e500;font-family:"JetBrains Mono",monospace}.ms-metric-label.jsx-7a876af55694356d{display:block;font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}.ms-services-section.jsx-7a876af55694356d{padding:72px 24px;background:#f8fafc}.ms-services-container.jsx-7a876af55694356d{max-width:1140px;margin:0 auto}.ms-services-header.jsx-7a876af55694356d{text-align:center;margin-bottom:40px}.ms-services-header.jsx-7a876af55694356d h2.jsx-7a876af55694356d{margin:0;font-size:clamp(26px,3.5vw,34px);font-weight:800;color:#111827}.ms-services-header.jsx-7a876af55694356d p.jsx-7a876af55694356d{margin:10px 0 0;font-size:16px;color:#6b7280}.ms-services-grid.jsx-7a876af55694356d{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}.ms-service-card.jsx-7a876af55694356d{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-border-radius:16px;-moz-border-radius:16px;border-radius:16px;overflow:hidden;border:1px solid#e5e7eb;background:#fff;text-decoration:none;color:inherit;-webkit-transition:box-shadow.2s,-webkit-transform.15s;-moz-transition:box-shadow.2s,-moz-transform.15s;-o-transition:box-shadow.2s,-o-transform.15s;transition:box-shadow.2s,-webkit-transform.15s;transition:box-shadow.2s,-moz-transform.15s;transition:box-shadow.2s,-o-transform.15s;transition:box-shadow.2s,transform.15s}.ms-service-card.jsx-7a876af55694356d:hover{-webkit-box-shadow:0 16px 48px rgba(0,0,0,.08);-moz-box-shadow:0 16px 48px rgba(0,0,0,.08);box-shadow:0 16px 48px rgba(0,0,0,.08);-webkit-transform:translateY(-3px);-moz-transform:translateY(-3px);-ms-transform:translateY(-3px);-o-transform:translateY(-3px);transform:translateY(-3px)}.ms-service-img.jsx-7a876af55694356d{height:160px;background:-webkit-linear-gradient(315deg,#0a101b,#1e293b);background:-moz-linear-gradient(315deg,#0a101b,#1e293b);background:-o-linear-gradient(315deg,#0a101b,#1e293b);background:linear-gradient(135deg,#0a101b,#1e293b);overflow:hidden;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center}.ms-service-img.jsx-7a876af55694356d img.jsx-7a876af55694356d{width:100%;height:100%;-o-object-fit:cover;object-fit:cover}.ms-service-placeholder.jsx-7a876af55694356d{width:100%;height:100%;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;color:#f7e500;opacity:.65}.ms-service-body.jsx-7a876af55694356d{padding:24px;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column;gap:8px;-webkit-box-flex:1;-webkit-flex:1;-moz-box-flex:1;-ms-flex:1;flex:1}.ms-service-body.jsx-7a876af55694356d h3.jsx-7a876af55694356d{margin:0;font-size:18px;font-weight:700;color:#111827;line-height:1.35}.ms-service-body.jsx-7a876af55694356d p.jsx-7a876af55694356d{margin:0;font-size:14px;color:#6b7280;line-height:1.7}.ms-service-link.jsx-7a876af55694356d{font-size:13px;font-weight:700;color:#0a101b;margin-top:auto;padding-top:8px}.ms-service-card.jsx-7a876af55694356d:hover .ms-service-link.jsx-7a876af55694356d{color:#b8860b}.ms-covered-section.jsx-7a876af55694356d{padding:72px 24px;background:#0a101b}.ms-covered-container.jsx-7a876af55694356d{max-width:800px;margin:0 auto}.ms-covered-header.jsx-7a876af55694356d{text-align:center;margin-bottom:36px}.ms-covered-header.jsx-7a876af55694356d h2.jsx-7a876af55694356d{margin:0;font-size:clamp(24px,3.5vw,32px);font-weight:800;color:#fff}.ms-covered-header.jsx-7a876af55694356d p.jsx-7a876af55694356d{margin:10px 0 0;font-size:16px;color:rgba(255,255,255,.6)}.ms-covered-grid.jsx-7a876af55694356d{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.ms-covered-item.jsx-7a876af55694356d{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;gap:10px;padding:14px 18px;-webkit-border-radius:10px;-moz-border-radius:10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font-size:14px;color:rgba(255,255,255,.85);font-weight:500;-webkit-transition:border-color.2s;-moz-transition:border-color.2s;-o-transition:border-color.2s;transition:border-color.2s}.ms-covered-item.jsx-7a876af55694356d:hover{border-color:rgba(247,229,0,.4)}.ms-covered-dot.jsx-7a876af55694356d{width:8px;height:8px;-webkit-border-radius:50%;-moz-border-radius:50%;border-radius:50%;background:#f7e500;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0}.ms-cta-section.jsx-7a876af55694356d{padding:72px 24px;background:-webkit-linear-gradient(315deg,#f7e500 0%,#e6d400 100%);background:-moz-linear-gradient(315deg,#f7e500 0%,#e6d400 100%);background:-o-linear-gradient(315deg,#f7e500 0%,#e6d400 100%);background:linear-gradient(135deg,#f7e500 0%,#e6d400 100%);text-align:center}.ms-cta-container.jsx-7a876af55694356d{max-width:600px;margin:0 auto}.ms-cta-container.jsx-7a876af55694356d h2.jsx-7a876af55694356d{margin:0;font-size:clamp(24px,3.5vw,32px);font-weight:800;color:#0a101b}.ms-cta-container.jsx-7a876af55694356d p.jsx-7a876af55694356d{margin:12px 0 0;font-size:16px;color:rgba(10,16,27,.7)}.ms-cta-buttons.jsx-7a876af55694356d{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;gap:14px;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-top:28px;-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap}.ms-cta-btn.jsx-7a876af55694356d{padding:14px 28px;-webkit-border-radius:10px;-moz-border-radius:10px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;-webkit-transition:-webkit-transform.15s,box-shadow.15s;-moz-transition:-moz-transform.15s,box-shadow.15s;-o-transition:-o-transform.15s,box-shadow.15s;transition:-webkit-transform.15s,box-shadow.15s;transition:-moz-transform.15s,box-shadow.15s;transition:-o-transform.15s,box-shadow.15s;transition:transform.15s,box-shadow.15s}.ms-cta-primary.jsx-7a876af55694356d{background:#0a101b;color:#f7e500}.ms-cta-primary.jsx-7a876af55694356d:hover{-webkit-transform:translateY(-2px);-moz-transform:translateY(-2px);-ms-transform:translateY(-2px);-o-transform:translateY(-2px);transform:translateY(-2px);-webkit-box-shadow:0 8px 24px rgba(0,0,0,.2);-moz-box-shadow:0 8px 24px rgba(0,0,0,.2);box-shadow:0 8px 24px rgba(0,0,0,.2)}.ms-cta-secondary.jsx-7a876af55694356d{background:transparent;color:#0a101b;border:2px solid#0a101b}.ms-cta-secondary.jsx-7a876af55694356d:hover{background:#0a101b;color:#f7e500;-webkit-transform:translateY(-2px);-moz-transform:translateY(-2px);-ms-transform:translateY(-2px);-o-transform:translateY(-2px);transform:translateY(-2px)}@media(max-width:768px){.ms-hero.jsx-7a876af55694356d{min-height:360px}.ms-hero-content.jsx-7a876af55694356d{padding:100px 20px 36px}.ms-metrics-container.jsx-7a876af55694356d{grid-template-columns:repeat(2,1fr);gap:16px}.ms-services-grid.jsx-7a876af55694356d{grid-template-columns:1fr}.ms-covered-grid.jsx-7a876af55694356d{grid-template-columns:1fr}}'
             })
-        ]
+        },
+        {
+            id: "engage",
+            num: "05",
+            label: "Engage",
+            title: "Need reliable IT support?",
+            lead: "Get a maintenance plan sized to your operations and budget.",
+            content: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                className: `${_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.ctaBlock */ .ZZ.ctaBlock} ${_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.ctaBlockAccent */ .ZZ.ctaBlockAccent}`,
+                children: [
+                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("h2", {
+                        children: "Build a support plan that fits the floor."
+                    }),
+                    /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
+                        children: "AMC, on-call, or project install — scoped with monitoring and clear SLAs, not vague promises."
+                    }),
+                    /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+                        className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.ctaActions */ .ZZ.ctaActions,
+                        children: [
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_2___default()), {
+                                href: "/request-custom-quote",
+                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
+                                    className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.btnGhost */ .ZZ.btnGhost,
+                                    children: "Get a Support Quote"
+                                })
+                            }),
+                            /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx((next_link__WEBPACK_IMPORTED_MODULE_2___default()), {
+                                href: "/contact",
+                                children: /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("a", {
+                                    className: _components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .pillarDetailStyles.btnSecondary */ .ZZ.btnSecondary,
+                                    style: {
+                                        borderColor: "rgba(10,16,27,0.35)",
+                                        color: "#0a101b"
+                                    },
+                                    children: "Contact Support Team"
+                                })
+                            })
+                        ]
+                    })
+                ]
+            })
+        }, 
+    ];
+    return /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(_components_ui_PillarDetailLayout__WEBPACK_IMPORTED_MODULE_3__/* .PillarDetailLayout */ .vY, {
+        title: /*#__PURE__*/ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+            children: [
+                "Maintenance &",
+                /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("br", {}),
+                "Support"
+            ]
+        }),
+        breadcrumbLabel: "Maintenance & Support",
+        metaDescription: "IT maintenance contracts, monitored AMC, on-call repairs, troubleshooting, and project-based installation services by MIS Solution.",
+        subtitle: "Monitored AMC, fast on-call repair, and documented installs — built for hybrid fleets and always-on offices across Bangladesh.",
+        heroImage: IMG.hero,
+        heroImageAlt: "Technician working on hardware equipment",
+        primaryCta: {
+            href: "/request-custom-quote",
+            label: "Get a Support Quote"
+        },
+        secondaryCta: {
+            href: "/contact",
+            label: "Contact Support Team"
+        },
+        chapters: chapters
     });
 };
 async function loadPublicProps() {
@@ -814,7 +715,7 @@ module.exports = import("dangerous-html/react");;
 var __webpack_require__ = require("../webpack-runtime.js");
 __webpack_require__.C(exports);
 var __webpack_exec__ = (moduleId) => (__webpack_require__(__webpack_require__.s = moduleId))
-var __webpack_exports__ = __webpack_require__.X(0, [676,1664,2097,6151], () => (__webpack_exec__(870)));
+var __webpack_exports__ = __webpack_require__.X(0, [676,1664,2097,6151,705], () => (__webpack_exec__(870)));
 module.exports = __webpack_exports__;
 
 })();

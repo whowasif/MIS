@@ -13,7 +13,7 @@ export const getServerSideProps = async ({ query }) => {
     }
   }
 
-  return {
+    return {
     redirect: {
       destination: '/categories',
       permanent: true,

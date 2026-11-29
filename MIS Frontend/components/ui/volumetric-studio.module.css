@@ -1,0 +1,331 @@
+/* Volumetric studio room — CSS module for Next 12 */
+
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  background: #000;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+
+.lightWash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+.beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 16;
+  mix-blend-mode: screen;
+}
+
+.beam {
+  position: absolute;
+  display: flex;
+  width: 200px;
+  height: 80vh;
+  transform: translateX(-50%);
+  justify-content: center;
+  pointer-events: none;
+  top: calc(3% + 80px);
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+.beam canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.fixtures {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 31;
+}
+
+.fixture {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  top: 3%;
+  transform: translate(-50%, -4px);
+}
+
+.mount {
+  width: 14px;
+  height: 34px;
+  border-radius: 2px;
+  border: 1px solid #18181b;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.9), inset 0 0 4px rgba(255, 255, 255, 0.5);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(to right, #666 0%, #fff 40%, #999 60%, #333 100%);
+}
+
+.mountDot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: #18181b;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px #000;
+}
+
+.mountDotTop {
+  top: 4px;
+}
+
+.mountDotBot {
+  bottom: 4px;
+}
+
+.stem {
+  width: 8px;
+  height: 18px;
+  background: linear-gradient(to right, #18181b, #52525b, #09090b);
+  border-left: 1px solid #000;
+  border-right: 1px solid #000;
+  position: relative;
+}
+
+.stemBall {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #18181b;
+  box-shadow: 0 4px 8px #000, inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  background: radial-gradient(circle at top left, #777, #111);
+}
+
+.head {
+  position: relative;
+  margin-top: 6px;
+  width: 54px;
+  height: 64px;
+  display: flex;
+  justify-content: center;
+  perspective: 400px;
+}
+
+.headBody {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 2px 16px 16px;
+  border: 1px solid #000;
+  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  background: linear-gradient(to right, #111 0%, #3a3a3a 30%, #555 50%, #2a2a2a 80%, #000 100%);
+}
+
+.metal {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.rib {
+  width: 100%;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15);
+  z-index: 10;
+}
+
+.lensRing {
+  position: absolute;
+  bottom: -6px;
+  width: 58px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #18181b;
+  box-shadow: 0 10px 15px #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #222, #000);
+}
+
+.lens {
+  width: 34px;
+  height: 10px;
+  border-radius: 50%;
+  transition: all 0.7s ease;
+}
+
+.lensOn {
+  background: #fff;
+  box-shadow: 0 0 20px 8px rgba(255, 255, 255, 0.9), inset 0 0 8px #fff;
+}
+
+.lensOff {
+  background: #111;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+}
+
+.flapFront {
+  position: absolute;
+  bottom: -18px;
+  width: 46px;
+  height: 20px;
+  border: 1px solid #000;
+  box-shadow: 0 15px 15px rgba(0, 0, 0, 0.8);
+  transform-origin: top;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  transform: rotateX(-45deg);
+  background: linear-gradient(to bottom, #222, #050505);
+}
+
+.flapFrontInner {
+  width: 80%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.flapBack {
+  position: absolute;
+  bottom: 6px;
+  width: 46px;
+  height: 20px;
+  border: 1px solid #000;
+  transform-origin: bottom;
+  z-index: 0;
+  transform: rotateX(45deg);
+  background: linear-gradient(to top, #111, #000);
+}
+
+.earL,
+.earR {
+  position: absolute;
+  bottom: -6px;
+  width: 14px;
+  height: 22px;
+  background: #18181b;
+  border: 1px solid #000;
+  z-index: 10;
+}
+
+.earL {
+  left: -6px;
+  transform-origin: right;
+  transform: rotateY(-55deg) skewY(15deg);
+  box-shadow: 5px 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.earR {
+  right: -6px;
+  transform-origin: left;
+  transform: rotateY(55deg) skewY(-15deg);
+  box-shadow: -5px 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.ceilingBlur {
+  position: absolute;
+  pointer-events: none;
+  width: 100%;
+  height: 80px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+  filter: blur(12px);
+  z-index: 29;
+  top: 4%;
+  left: 0;
+}
+
+.railWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.rail {
+  position: absolute;
+  width: 100%;
+  height: 26px;
+  top: 3%;
+  left: 0;
+  background: linear-gradient(to bottom, #111 0%, #3a3a3a 30%, #555 50%, #2a2a2a 80%, #000 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.9),
+    0 10px 20px -5px rgba(0, 0, 0, 0.8);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0.04;
+  mix-blend-mode: screen;
+  background-size: 256px 256px;
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .root {
+    min-height: 520px;
+  }
+
+  .fixture {
+    transform: translate(-50%, -4px) scale(0.78);
+  }
+}

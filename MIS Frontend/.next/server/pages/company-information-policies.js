@@ -193,7 +193,7 @@ function Copy({ title , body , cta  }) {
         ]
     });
 }
-const ScatteredAbout = ({ title ="Who we are" , body ="Since 2007, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements." , cta ={
+const ScatteredAbout = ({ title ="Who we are" , body ="Founded in 2018, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements. Our founder has been in the IT business since 2007." , cta ={
     label: "Contact us",
     href: "/contact"
 } , images =[] ,  })=>{
@@ -354,7 +354,7 @@ const CompanyInformationPolicies = ({ clientProjects =[]  })=>{
                         children: [
                             /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx(_components_about_ScatteredAbout__WEBPACK_IMPORTED_MODULE_7__/* ["default"] */ .Z, {
                                 title: "Who we are",
-                                body: "Since 2007, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements.",
+                                body: "Founded in 2018, MIS Solution has worked side-by-side with enterprises across Bangladesh — delivering hardware, infrastructure, and support built around each client’s requirements. Our founder has been in the IT business since 2007.",
                                 cta: {
                                     label: "Talk to our team",
                                     href: "/contact"
@@ -379,7 +379,7 @@ const CompanyInformationPolicies = ({ clientProjects =[]  })=>{
                                                 }),
                                                 /*#__PURE__*/ react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx("p", {
                                                     className: "jsx-2c797125ab24268e",
-                                                    children: "For over 18 years we have helped customers exploit new opportunities with end-to-end products and solutions. Our focus is a superior customer value proposition — always devoted to the best services and products."
+                                                    children: "With leadership rooted in IT since 2007, we help customers seize new opportunities with end-to-end products and solutions. Our focus is a superior customer value proposition — always devoted to the best services and products."
                                                 })
                                             ]
                                         }),

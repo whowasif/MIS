@@ -79,7 +79,9 @@ const Navigation = () => {
   const { data: session } = useSession()
   const isHome = router.pathname === '/'
   const isSolar = router.pathname === '/solar'
-  const isHeroPage = isHome || isSolar
+  const isCoreIt = router.pathname === '/core-it-solutions'
+  const isPillarDetail = ['/digital-services', '/enterprise-solutions', '/maintenance-support'].includes(router.pathname)
+  const isHeroPage = isHome || isSolar || isCoreIt || isPillarDetail
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
@@ -97,7 +99,7 @@ const Navigation = () => {
       return undefined
     }
 
-    const hero = document.querySelector('.hero-section')
+    const hero = document.querySelector('.hero-section, .cit-hero-split')
     if (!hero) {
       setHeaderTone('solid')
       return undefined
@@ -303,9 +305,11 @@ const Navigation = () => {
         className={[
           'menu-nav-header',
           headerTone === 'top' || headerTone === 'blur' ? 'is-over-hero' : '',
-          headerTone === 'blur' && !isSolar ? 'is-hero-blur' : '',
+          headerTone === 'blur' && !isSolar && !isCoreIt ? 'is-hero-blur' : '',
           isSolar && (headerTone === 'top' || headerTone === 'blur') ? 'is-over-solar-hero' : '',
           isSolar && headerTone === 'blur' ? 'is-solar-hero-blur' : '',
+          isCoreIt && (headerTone === 'top' || headerTone === 'blur') ? 'is-over-core-it-hero' : '',
+          isCoreIt && headerTone === 'blur' ? 'is-core-it-hero-blur' : '',
         ].filter(Boolean).join(' ')}
       >
         <div className="menu-nav-left">
@@ -725,6 +729,60 @@ const Navigation = () => {
           backdrop-filter: none;
           -webkit-backdrop-filter: none;
           box-shadow: none !important;
+        }
+
+        /* Core IT hero: transparent like homepage, dark icons for light left panel */
+        .menu-nav-header.is-over-hero.is-over-core-it-hero {
+          color: #111111;
+          background: transparent;
+          border-bottom-color: transparent;
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          box-shadow: none;
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero.is-core-it-hero-blur {
+          background: rgba(248, 248, 248, 0.72);
+          border-bottom-color: rgba(10, 16, 27, 0.08);
+          backdrop-filter: blur(14px) saturate(1.1);
+          -webkit-backdrop-filter: blur(14px) saturate(1.1);
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-logo-image {
+          filter: none;
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-icon-btn,
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-icon-link,
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-toggle,
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-close {
+          color: #111111;
+          background: rgba(10, 16, 27, 0.06);
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-icon-btn:hover,
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-icon-link:hover,
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-toggle:hover {
+          background: rgba(10, 16, 27, 0.12);
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-icon-btn.is-active {
+          background: #f7e500;
+          color: #111111;
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-social-link {
+          color: #111111;
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-social-link:hover {
+          color: #111111;
+          opacity: 0.7;
+        }
+
+        .menu-nav-header.is-over-hero.is-over-core-it-hero .menu-nav-cart-count {
+          color: #111111;
+          background: #f7e500;
         }
 
         .menu-nav-header.is-over-hero.is-over-solar-hero .menu-nav-logo-image {
