@@ -272,8 +272,9 @@ const updateStoreContent = async (id, body = {})=>{
         params.push(String(body.name).trim());
     }
     if (body.image != null || body.thumbnail_1 != null) {
+        const img = String(body.image ?? body.thumbnail_1 ?? "").trim();
         fields.push("thumbnail_1 = ?");
-        params.push(String(body.image ?? body.thumbnail_1 ?? "").trim() || null);
+        params.push(isCompetitorAssetUrl(img) ? null : img || null);
     }
     if (body.specs != null || body.specifications != null) {
         // Bound params + CAST(? AS JSON) breaks on some MariaDB builds ("near 'JSON)'").
@@ -281,8 +282,9 @@ const updateStoreContent = async (id, body = {})=>{
         params.push(parseSpecs(body.specs ?? body.specifications));
     }
     if (body.short_desc != null) {
+        const desc = String(body.short_desc);
         fields.push("short_desc = ?");
-        params.push(String(body.short_desc));
+        params.push(isCompetitorAssetUrl(desc) ? null : desc);
     }
     if (body.mpn != null) {
         fields.push("mpn = ?");
