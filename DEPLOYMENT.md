@@ -58,6 +58,15 @@ touch tmp/restart.txt
 - SMTP_USER=noreply@missolution.com.bd
 - SMTP_PASSWORD=noreply@missolution.
 - SMTP_FROM=MIS Solution <noreply@missolution.com.bd>
+- **PRICE_LAGBE_API_KEY** — long random Bearer token for `/api/store/*` (leave empty to keep Store API disabled / 503). Same value goes in Price Lagbe `.env` as `STORE_API_TOKEN`. Rotate by changing both sides; never commit the real key.
+
+## Price Lagbe Store API (after deploy)
+
+1. Run SQL once (phpMyAdmin or SSH): `MIS Frontend/scripts/add-price-lagbe-store.sql` (adds nullable `products.mpn`).
+2. Set `PRICE_LAGBE_API_KEY` in server `.env.local`, restart Passenger (`touch tmp/restart.txt`).
+3. Smoke: `curl -sH "Authorization: Bearer $PRICE_LAGBE_API_KEY" https://missolution.com.bd/api/store/products | head`
+4. On the office PC running Price Lagbe: set `STORE_API_TOKEN` to the same key; Settings → Test connection; keep Enabled off until dry-run OK.
+5. Catalog bridge: `python scripts/sync_catalog_from_store.py` inside Price-Lagbe (sets `external_id` = website product id).
 
 ## Email Accounts
 - info@missolution.com.bd (general)

@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   `specifications` JSON DEFAULT NULL,
   `brand` VARCHAR(255) DEFAULT NULL,
   `model` VARCHAR(255) DEFAULT NULL,
+  `mpn` VARCHAR(120) DEFAULT NULL,
   `type` VARCHAR(100) DEFAULT 'Hardware',
   `category_id` INT DEFAULT NULL,
   `regular_price` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
@@ -130,7 +131,8 @@ CREATE TABLE IF NOT EXISTS `products` (
   KEY `idx_products_category` (`category_id`),
   KEY `idx_products_active` (`is_active`, `deleted_at`),
   KEY `idx_products_slug` (`slug`(191)),
-  KEY `idx_products_featured` (`is_featured`)
+  KEY `idx_products_featured` (`is_featured`),
+  KEY `idx_products_mpn` (`mpn`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
