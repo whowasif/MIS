@@ -1,3 +1,7 @@
+import crypto from 'crypto'
+import { promises as fs } from 'fs'
+import path from 'path'
+
 import { getDbPool } from './db'
 
 const toNumber = (value, fallback = 0) => {
@@ -13,18 +17,14 @@ const slugify = (value) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 180) || 'product'
 
-const parseSpecs = (specs) => {
-  if (specs == null || specs === '') return null
-  if (typeof specs === 'object') return JSON.stringify(specs)
-  const text = String(specs).trim()
-  if (!text) return null
-  try {
-    JSON.parse(text)
-    return text
-  } catch {
-    return JSON.stringify({ note: text })
-  }
-}
+const HIGHLIGHT_SPEC_KEYS = new Set([
+  'processor-brand',
+  'processor-model',
+  'graphics-card',
+  'graphics-model',
+  'ram',
+  'display-size',
+])
 
 const COMPETITOR_HOST_RE =
   /(startech\.com\.bd|ryans\.com|globalbrand\.com\.bd|smartbd\.com)/i
@@ -33,6 +33,170 @@ const isCompetitorAssetUrl = (value) => {
   const text = String(value || '').trim()
   if (!text) return false
   return COMPETITOR_HOST_RE.test(text)
+}
+
+const labelToSpecKey = (label) => slugify(label).slice(0, 120)
+
+/** Normalize specs into a flat { key: value } map (MIS products.specifications). */
+const normalizeSpecMap = (specs) => {
+  if (specs == null || specs === '') return null
+  if (typeof specs === 'object' && !Array.isArray(specs)) {
+    const out = {}
+    for (const [rawKey, rawVal] of Object.entries(specs)) {
+      const key = labelToSpecKey(rawKey)
+      if (!key || key === 'note' && (rawVal == null || rawVal === '')) continue
+      const val = String(rawVal == null ? '' : rawVal).trim()
+      if (!val) continue
+      if (COMPETITOR_HOST_RE.test(val)) continue
+      out[key] = val.slice(0, 2000)
+    }
+    return Object.keys(out).length ? out : null
+  }
+  const text = String(specs).trim()
+  if (!text) return null
+  try {
+    return normalizeSpecMap(JSON.parse(text))
+  } catch {
+    // Listing bullets: "Processor: Intel… RAM: 16GB…"
+    const out = {}
+    const parts = text.split(/(?=(?:Processor|RAM|Ram|Storage|Display|Graphics|Features|MPN|Model)\s*:)/i)
+    for (const part of parts) {
+      const m = part.match(/^\s*([^:]{2,60})\s*:\s*([\s\S]+)$/)
+      if (!m) continue
+      const key = labelToSpecKey(m[1])
+      const val = m[2].replace(/\s+/g, ' ').trim()
+      if (key && val && !COMPETITOR_HOST_RE.test(val)) out[key] = val.slice(0, 2000)
+    }
+    if (Object.keys(out).length) return out
+    if (COMPETITOR_HOST_RE.test(text)) return null
+    return { note: text.slice(0, 2000) }
+  }
+}
+
+const parseSpecs = (specs) => {
+  const map = normalizeSpecMap(specs)
+  return map ? JSON.stringify(map) : null
+}
+
+const resolveSpecOwnerCategoryId = async (db, categoryId) => {
+  const [own] = await db.execute(
+    'SELECT id FROM category_specs WHERE category_id = ? LIMIT 1',
+    [categoryId]
+  )
+  if (own.length) return categoryId
+  const [catRows] = await db.execute('SELECT parent_id FROM categories WHERE id = ? LIMIT 1', [
+    categoryId,
+  ])
+  const parentId = catRows[0]?.parent_id
+  if (parentId) {
+    const [parentSpecs] = await db.execute(
+      'SELECT id FROM category_specs WHERE category_id = ? LIMIT 1',
+      [parentId]
+    )
+    if (parentSpecs.length) return parentId
+  }
+  return categoryId
+}
+
+/** Ensure category_specs rows exist for every key in the product JSON. */
+const ensureCategorySpecs = async (db, categoryId, specMap) => {
+  if (!specMap || !categoryId) return { created: 0 }
+  const ownerId = await resolveSpecOwnerCategoryId(db, categoryId)
+  const [existing] = await db.execute(
+    'SELECT spec_name FROM category_specs WHERE category_id = ?',
+    [ownerId]
+  )
+  const have = new Set(existing.map((r) => String(r.spec_name || '').toLowerCase()))
+  let created = 0
+  let order = existing.length
+  for (const key of Object.keys(specMap)) {
+    if (!key || have.has(key.toLowerCase())) continue
+    const label = key
+      .split('-')
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ')
+    const isHighlight = HIGHLIGHT_SPEC_KEYS.has(key) ? 1 : 0
+    order += 1
+    try {
+      await db.execute(
+        `INSERT INTO category_specs
+          (category_id, spec_name, spec_label, display_order, is_filterable, is_highlight)
+         VALUES (?, ?, ?, ?, 0, ?)`,
+        [ownerId, key, label || key, order, isHighlight]
+      )
+    } catch (error) {
+      // Older schema without is_highlight
+      if (!String(error.message || '').toLowerCase().includes('is_highlight')) throw error
+      await db.execute(
+        `INSERT INTO category_specs
+          (category_id, spec_name, spec_label, display_order, is_filterable)
+         VALUES (?, ?, ?, ?, 0)`,
+        [ownerId, key, label || key, order]
+      )
+    }
+    have.add(key.toLowerCase())
+    created += 1
+  }
+  return { created, ownerId }
+}
+
+const uploadsDirectory = path.join(process.cwd(), 'public', 'uploads', 'admin')
+
+/**
+ * Download a remote product image into /uploads/admin so the storefront never
+ * hotlinks competitor CDNs. Local /uploads paths pass through.
+ */
+const ingestProductImage = async (rawUrl) => {
+  const input = String(rawUrl || '').trim()
+  if (!input) return ''
+  if (input.startsWith('/uploads/')) return input
+  if (!/^https?:\/\//i.test(input)) return ''
+
+  let parsed
+  try {
+    parsed = new URL(input)
+  } catch {
+    return ''
+  }
+
+  // Prefer larger StarTech cache images when a tiny listing thumb is given.
+  let fetchUrl = input
+  if (/startech\.com\.bd/i.test(parsed.hostname) && /-\d+x\d+\./.test(parsed.pathname)) {
+    fetchUrl = input.replace(/-\d+x\d+(?=\.(?:jpg|jpeg|png|webp|gif))/i, '')
+  }
+
+  try {
+    const resp = await fetch(fetchUrl, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (compatible; MIS-StoreAPI/1.0; +https://missolution.com.bd)',
+        Accept: 'image/*,*/*;q=0.8',
+      },
+      redirect: 'follow',
+    })
+    if (!resp.ok) return ''
+    const contentType = String(resp.headers.get('content-type') || '').toLowerCase()
+    if (contentType && !contentType.startsWith('image/')) return ''
+    const buf = Buffer.from(await resp.arrayBuffer())
+    if (!buf.length || buf.length > 8 * 1024 * 1024) return ''
+
+    let ext = path.extname(parsed.pathname || '').toLowerCase()
+    if (!ext || ext.length > 5) {
+      if (contentType.includes('png')) ext = '.png'
+      else if (contentType.includes('webp')) ext = '.webp'
+      else if (contentType.includes('gif')) ext = '.gif'
+      else ext = '.jpg'
+    }
+
+    await fs.mkdir(uploadsDirectory, { recursive: true })
+    const fileName = `pl-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`
+    const destination = path.join(uploadsDirectory, fileName)
+    await fs.writeFile(destination, buf)
+    return `/uploads/admin/${fileName}`
+  } catch {
+    return ''
+  }
 }
 
 /** Clear competitor URLs mistakenly stored in public product fields. */
@@ -218,14 +382,22 @@ export const updateStoreContent = async (id, body = {}) => {
     params.push(String(body.name).trim())
   }
   if (body.image != null || body.thumbnail_1 != null) {
-    const img = String(body.image ?? body.thumbnail_1 ?? '').trim()
+    const img = await ingestProductImage(String(body.image ?? body.thumbnail_1 ?? '').trim())
     fields.push('thumbnail_1 = ?')
-    params.push(isCompetitorAssetUrl(img) ? null : img || null)
+    params.push(img || null)
   }
   if (body.specs != null || body.specifications != null) {
-    // Bound params + CAST(? AS JSON) breaks on some MariaDB builds ("near 'JSON)'").
+    const specMap = normalizeSpecMap(body.specs ?? body.specifications)
     fields.push('specifications = ?')
-    params.push(parseSpecs(body.specs ?? body.specifications))
+    params.push(specMap ? JSON.stringify(specMap) : null)
+    if (specMap) {
+      const [prodRows] = await db.execute(
+        'SELECT category_id FROM products WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+        [row.id]
+      )
+      const cid = prodRows[0]?.category_id
+      if (cid) await ensureCategorySpecs(db, cid, specMap)
+    }
   }
   if (body.short_desc != null) {
     const desc = String(body.short_desc)
@@ -274,14 +446,21 @@ export const createStoreProduct = async (body = {}) => {
   const categoryId = await ensureCategoryExists(db, body.category_id)
   const mpn = String(body.mpn || '').trim()
   const model = String(body.model || body.sku || body.product_code || '').trim()
-  const specs = parseSpecs(body.specs || body.specifications)
-  const brand = String(body.brand || '').trim()
+  const specMap = normalizeSpecMap(body.specs || body.specifications)
+  const specs = specMap ? JSON.stringify(specMap) : null
+  if (specMap) {
+    await ensureCategorySpecs(db, categoryId, specMap)
+  }
+  let brand = String(body.brand || '').trim()
+  if (!brand && specMap) {
+    brand = String(specMap['processor-brand'] || specMap.brand || '').trim()
+  }
   const type = String(body.type || 'Hardware').trim() || 'Hardware'
   // Never fall back to source_url — peer URLs must not appear on the storefront.
   const shortDescRaw = String(body.short_desc || '').trim()
   const shortDesc = isCompetitorAssetUrl(shortDescRaw) ? '' : shortDescRaw
-  const rawImage = String(body.image || body.thumbnail_1 || '').trim()
-  const image = isCompetitorAssetUrl(rawImage) ? '' : rawImage
+  // Download remote/competitor images into /uploads/admin (no hotlinks).
+  const image = await ingestProductImage(String(body.image || body.thumbnail_1 || '').trim())
 
   // Idempotent: same MPN or same slug → return existing id (no duplicate)
   if (mpn) {
