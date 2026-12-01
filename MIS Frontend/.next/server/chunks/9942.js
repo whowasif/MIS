@@ -240,7 +240,8 @@ const updateStoreContent = async (id, body = {})=>{
         params.push(String(body.image ?? body.thumbnail_1 ?? "").trim() || null);
     }
     if (body.specs != null || body.specifications != null) {
-        fields.push("specifications = CAST(? AS JSON)");
+        // Bound params + CAST(? AS JSON) breaks on some MariaDB builds ("near 'JSON)'").
+        fields.push("specifications = ?");
         params.push(parseSpecs(body.specs ?? body.specifications));
     }
     if (body.short_desc != null) {
@@ -334,7 +335,7 @@ const createStoreProduct = async (body = {})=>{
         const [result] = await db.execute(`INSERT INTO products
         (name, slug, short_desc, brand, model, mpn, type, category_id,
          regular_price, price, stock_qty, is_active, is_featured, thumbnail_1, specifications)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, CAST(? AS JSON))`, withMpnParams);
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`, withMpnParams);
         return {
             id: result.insertId,
             created: true,
@@ -345,7 +346,7 @@ const createStoreProduct = async (body = {})=>{
         const [result1] = await db.execute(`INSERT INTO products
         (name, slug, short_desc, brand, model, type, category_id,
          regular_price, price, stock_qty, is_active, is_featured, thumbnail_1, specifications)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, CAST(? AS JSON))`, [
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`, [
             name,
             slug,
             shortDesc || null,
