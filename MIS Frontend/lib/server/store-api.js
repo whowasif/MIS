@@ -143,6 +143,48 @@ const ensureCategorySpecs = async (db, categoryId, specMap) => {
 
 const uploadsDirectory = path.join(process.cwd(), 'public', 'uploads', 'admin')
 
+const saveImageBuffer = async (buf, preferredExt = '.jpg') => {
+  if (!buf || !buf.length || buf.length > 8 * 1024 * 1024) return ''
+  let ext = preferredExt || '.jpg'
+  if (!ext.startsWith('.')) ext = `.${ext}`
+  ext = ext.toLowerCase().slice(0, 5)
+  await fs.mkdir(uploadsDirectory, { recursive: true })
+  const fileName = `pl-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`
+  const destination = path.join(uploadsDirectory, fileName)
+  await fs.writeFile(destination, buf)
+  return `/uploads/admin/${fileName}`
+}
+
+/** Accept data URL or raw base64 from Price Lagbe (avoids server outbound blocks). */
+const ingestImageBase64 = async (raw, extHint = '') => {
+  const input = String(raw || '').trim()
+  if (!input) return ''
+  let ext = extHint || '.jpg'
+  let b64 = input
+  const dataUrl = input.match(/^data:image\/([a-z0-9+.-]+);base64,(.+)$/i)
+  if (dataUrl) {
+    ext = `.${dataUrl[1].toLowerCase().replace('jpeg', 'jpg')}`
+    b64 = dataUrl[2]
+  }
+  try {
+    const buf = Buffer.from(b64, 'base64')
+    return await saveImageBuffer(buf, ext)
+  } catch {
+    return ''
+  }
+}
+
+const candidateImageUrls = (input) => {
+  const urls = [input]
+  // StarTech often 404s unsized cache paths; try larger sized variants instead.
+  if (/-\d+x\d+(?=\.(?:jpg|jpeg|png|webp|gif))/i.test(input)) {
+    for (const size of ['800x800', '500x500', '300x300']) {
+      urls.push(input.replace(/-\d+x\d+(?=\.(?:jpg|jpeg|png|webp|gif))/i, `-${size}`))
+    }
+  }
+  return [...new Set(urls)]
+}
+
 /**
  * Download a remote product image into /uploads/admin so the storefront never
  * hotlinks competitor CDNs. Local /uploads paths pass through.
@@ -160,43 +202,41 @@ const ingestProductImage = async (rawUrl) => {
     return ''
   }
 
-  // Prefer larger StarTech cache images when a tiny listing thumb is given.
-  let fetchUrl = input
-  if (/startech\.com\.bd/i.test(parsed.hostname) && /-\d+x\d+\./.test(parsed.pathname)) {
-    fetchUrl = input.replace(/-\d+x\d+(?=\.(?:jpg|jpeg|png|webp|gif))/i, '')
-  }
-
-  try {
-    const resp = await fetch(fetchUrl, {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (compatible; MIS-StoreAPI/1.0; +https://missolution.com.bd)',
-        Accept: 'image/*,*/*;q=0.8',
-      },
-      redirect: 'follow',
-    })
-    if (!resp.ok) return ''
-    const contentType = String(resp.headers.get('content-type') || '').toLowerCase()
-    if (contentType && !contentType.startsWith('image/')) return ''
-    const buf = Buffer.from(await resp.arrayBuffer())
-    if (!buf.length || buf.length > 8 * 1024 * 1024) return ''
-
-    let ext = path.extname(parsed.pathname || '').toLowerCase()
-    if (!ext || ext.length > 5) {
-      if (contentType.includes('png')) ext = '.png'
-      else if (contentType.includes('webp')) ext = '.webp'
-      else if (contentType.includes('gif')) ext = '.gif'
-      else ext = '.jpg'
+  for (const fetchUrl of candidateImageUrls(input)) {
+    try {
+      const resp = await fetch(fetchUrl, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+          Referer: `${parsed.protocol}//${parsed.host}/`,
+        },
+        redirect: 'follow',
+      })
+      if (!resp.ok) continue
+      const contentType = String(resp.headers.get('content-type') || '').toLowerCase()
+      if (contentType && !contentType.startsWith('image/')) continue
+      const buf = Buffer.from(await resp.arrayBuffer())
+      let ext = path.extname(new URL(fetchUrl).pathname || '').toLowerCase()
+      if (!ext || ext.length > 5) {
+        if (contentType.includes('png')) ext = '.png'
+        else if (contentType.includes('webp')) ext = '.webp'
+        else if (contentType.includes('gif')) ext = '.gif'
+        else ext = '.jpg'
+      }
+      const saved = await saveImageBuffer(buf, ext)
+      if (saved) return saved
+    } catch {
+      // try next candidate
     }
-
-    await fs.mkdir(uploadsDirectory, { recursive: true })
-    const fileName = `pl-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`
-    const destination = path.join(uploadsDirectory, fileName)
-    await fs.writeFile(destination, buf)
-    return `/uploads/admin/${fileName}`
-  } catch {
-    return ''
   }
+  return ''
+}
+
+const resolveProductImage = async (body = {}) => {
+  const fromB64 = await ingestImageBase64(body.image_base64 || body.imageBase64, body.image_ext || '')
+  if (fromB64) return fromB64
+  return ingestProductImage(String(body.image || body.thumbnail_1 || '').trim())
 }
 
 /** Clear competitor URLs mistakenly stored in public product fields. */
@@ -381,8 +421,8 @@ export const updateStoreContent = async (id, body = {}) => {
     fields.push('name = ?')
     params.push(String(body.name).trim())
   }
-  if (body.image != null || body.thumbnail_1 != null) {
-    const img = await ingestProductImage(String(body.image ?? body.thumbnail_1 ?? '').trim())
+  if (body.image != null || body.thumbnail_1 != null || body.image_base64 || body.imageBase64) {
+    const img = await resolveProductImage(body)
     fields.push('thumbnail_1 = ?')
     params.push(img || null)
   }
@@ -459,8 +499,8 @@ export const createStoreProduct = async (body = {}) => {
   // Never fall back to source_url — peer URLs must not appear on the storefront.
   const shortDescRaw = String(body.short_desc || '').trim()
   const shortDesc = isCompetitorAssetUrl(shortDescRaw) ? '' : shortDescRaw
-  // Download remote/competitor images into /uploads/admin (no hotlinks).
-  const image = await ingestProductImage(String(body.image || body.thumbnail_1 || '').trim())
+  // Prefer base64 from Price Lagbe; else download remote URL into /uploads/admin.
+  const image = await resolveProductImage(body)
 
   // Idempotent: same MPN or same slug → return existing id (no duplicate)
   if (mpn) {
