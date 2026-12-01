@@ -62,6 +62,7 @@ const safeEqual = (a, b)=>{
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "KY": () => (/* binding */ createStoreProduct),
 /* harmony export */   "bT": () => (/* binding */ updateStoreContent),
+/* harmony export */   "bz": () => (/* binding */ scrubCompetitorLeakage),
 /* harmony export */   "f": () => (/* binding */ listStoreProducts),
 /* harmony export */   "pP": () => (/* binding */ updateStoreStock),
 /* harmony export */   "z9": () => (/* binding */ updateStorePrice)
@@ -86,6 +87,41 @@ const parseSpecs = (specs)=>{
             note: text
         });
     }
+};
+const COMPETITOR_HOST_RE = /(startech\.com\.bd|ryans\.com|globalbrand\.com\.bd|smartbd\.com)/i;
+const isCompetitorAssetUrl = (value)=>{
+    const text = String(value || "").trim();
+    if (!text) return false;
+    return COMPETITOR_HOST_RE.test(text);
+};
+/** Clear competitor URLs mistakenly stored in public product fields. */ const scrubCompetitorLeakage = async ()=>{
+    const db = (0,_db__WEBPACK_IMPORTED_MODULE_0__/* .getDbPool */ .z)();
+    const [descResult] = await db.execute(`UPDATE products
+     SET short_desc = NULL, updated_at = NOW()
+     WHERE deleted_at IS NULL
+       AND short_desc IS NOT NULL
+       AND short_desc <> ''
+       AND (
+         short_desc LIKE '%startech.com.bd%'
+         OR short_desc LIKE '%ryans.com%'
+         OR short_desc LIKE '%globalbrand.com.bd%'
+         OR short_desc LIKE '%smartbd.com%'
+       )`);
+    const [imageResult] = await db.execute(`UPDATE products
+     SET thumbnail_1 = NULL, updated_at = NOW()
+     WHERE deleted_at IS NULL
+       AND thumbnail_1 IS NOT NULL
+       AND thumbnail_1 <> ''
+       AND (
+         thumbnail_1 LIKE '%startech.com.bd%'
+         OR thumbnail_1 LIKE '%ryans.com%'
+         OR thumbnail_1 LIKE '%globalbrand.com.bd%'
+         OR thumbnail_1 LIKE '%smartbd.com%'
+       )`);
+    return {
+        short_desc_cleared: descResult.affectedRows || 0,
+        thumbnail_cleared: imageResult.affectedRows || 0
+    };
 };
 const mapProductRow = (row)=>({
         id: row.id,
@@ -285,11 +321,14 @@ const createStoreProduct = async (body = {})=>{
     const categoryId = await ensureCategoryExists(db, body.category_id);
     const mpn = String(body.mpn || "").trim();
     const model = String(body.model || body.sku || body.product_code || "").trim();
-    const image = String(body.image || body.thumbnail_1 || "").trim();
     const specs = parseSpecs(body.specs || body.specifications);
     const brand = String(body.brand || "").trim();
     const type = String(body.type || "Hardware").trim() || "Hardware";
-    const shortDesc = String(body.short_desc || body.source_url || "").trim();
+    // Never fall back to source_url — peer URLs must not appear on the storefront.
+    const shortDescRaw = String(body.short_desc || "").trim();
+    const shortDesc = isCompetitorAssetUrl(shortDescRaw) ? "" : shortDescRaw;
+    const rawImage = String(body.image || body.thumbnail_1 || "").trim();
+    const image = isCompetitorAssetUrl(rawImage) ? "" : rawImage;
     // Idempotent: same MPN or same slug → return existing id (no duplicate)
     if (mpn) {
         const [byMpn] = await db.execute("SELECT id FROM products WHERE mpn = ? AND deleted_at IS NULL LIMIT 1", [
