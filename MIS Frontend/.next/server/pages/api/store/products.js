@@ -38,6 +38,7 @@ module.exports = require("path");
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "config": () => (/* binding */ config),
 /* harmony export */   "default": () => (/* binding */ handler)
 /* harmony export */ });
 /* harmony import */ var _lib_auth_require_store_api__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(5035);
@@ -47,6 +48,13 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const clientIp = (req)=>req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || null;
+const config = {
+    api: {
+        bodyParser: {
+            sizeLimit: "12mb"
+        }
+    }
+};
 async function handler(req, res) {
     const auth = (0,_lib_auth_require_store_api__WEBPACK_IMPORTED_MODULE_0__/* .requireStoreApiAuth */ .R)(req);
     if (!auth.ok) {
@@ -59,10 +67,13 @@ async function handler(req, res) {
         if (req.method === "GET") {
             const products = await (0,_lib_server_store_api__WEBPACK_IMPORTED_MODULE_1__/* .listStoreProducts */ .f)({
                 limit: req.query?.limit,
-                offset: req.query?.offset
+                offset: req.query?.offset,
+                categoryIds: req.query?.category_ids,
+                full: req.query?.full === "1"
             });
             return res.status(200).json({
                 success: true,
+                api_version: 2,
                 count: products.length,
                 products
             });
@@ -80,7 +91,9 @@ async function handler(req, res) {
                     op: "create_product",
                     created: result.created,
                     matched: result.matched || null,
-                    name: body.name || null
+                    name: body.name || null,
+                    shop: body.source?.shop || null,
+                    code: body.source?.code || null
                 }),
                 ipAddress: clientIp(req)
             });
@@ -89,7 +102,8 @@ async function handler(req, res) {
                 id: result.id,
                 created: result.created,
                 slug: result.slug || undefined,
-                matched: result.matched || undefined
+                matched: result.matched || undefined,
+                images: result.images || undefined
             });
         }
         res.setHeader("Allow", [

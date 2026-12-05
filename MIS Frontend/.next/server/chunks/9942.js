@@ -61,12 +61,15 @@ const safeEqual = (a, b)=>{
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "KY": () => (/* binding */ createStoreProduct),
+/* harmony export */   "Yn": () => (/* binding */ linkStoreProduct),
 /* harmony export */   "bT": () => (/* binding */ updateStoreContent),
 /* harmony export */   "bz": () => (/* binding */ scrubCompetitorLeakage),
 /* harmony export */   "f": () => (/* binding */ listStoreProducts),
+/* harmony export */   "oK": () => (/* binding */ unlinkStoreProduct),
 /* harmony export */   "pP": () => (/* binding */ updateStoreStock),
 /* harmony export */   "z9": () => (/* binding */ updateStorePrice)
 /* harmony export */ });
+/* unused harmony export ensureStoreSchema */
 /* harmony import */ var crypto__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6113);
 /* harmony import */ var crypto__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(crypto__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var fs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(7147);
@@ -327,7 +330,181 @@ const resolveProductImage = async (body = {})=>{
         thumbnail_cleared: imageResult.affectedRows || 0
     };
 };
-const mapProductRow = (row)=>({
+// ---------------------------------------------------------------------------
+// Product ↔ shop links (private; never shown on the storefront)
+// ---------------------------------------------------------------------------
+const SHOP_RE = /^[a-z0-9_-]{2,40}$/;
+const httpError = (status, message, extra = {})=>{
+    const err = new Error(message);
+    err.status = status;
+    Object.assign(err, extra);
+    return err;
+};
+let schemaReady = null;
+/** Create product_sources on first use (additive, safe on live MariaDB). */ const ensureStoreSchema = async ()=>{
+    if (!schemaReady) {
+        schemaReady = (async ()=>{
+            const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
+            await db.query(`CREATE TABLE IF NOT EXISTS product_sources (
+        id INT NOT NULL AUTO_INCREMENT,
+        product_id INT NOT NULL,
+        shop VARCHAR(40) NOT NULL,
+        shop_code VARCHAR(64) NOT NULL,
+        shop_url VARCHAR(512) DEFAULT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_product_sources_shop_code (shop, shop_code),
+        KEY idx_product_sources_product (product_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+        })().catch((error)=>{
+            schemaReady = null;
+            throw error;
+        });
+    }
+    return schemaReady;
+};
+const parseSource = (raw, { required =false  } = {})=>{
+    if (!raw || typeof raw !== "object") {
+        if (required) throw httpError(400, "source {shop, code} is required");
+        return null;
+    }
+    const shop = String(raw.shop || "").trim().toLowerCase();
+    const code = String(raw.code || raw.shop_code || "").trim();
+    const url = String(raw.url || raw.shop_url || "").trim().slice(0, 512);
+    if (!SHOP_RE.test(shop) || !code || code.length > 64) {
+        throw httpError(400, "source.shop and source.code are required");
+    }
+    return {
+        shop,
+        code,
+        url: url || null
+    };
+};
+/** Live product currently linked to this shop product, or null (stale links are removed). */ const findLinkedProduct = async (conn, source)=>{
+    const [rows] = await conn.execute(`SELECT ps.id AS link_id, p.id AS product_id, p.deleted_at
+       FROM product_sources ps
+       LEFT JOIN products p ON p.id = ps.product_id
+      WHERE ps.shop = ? AND ps.shop_code = ? LIMIT 1`, [
+        source.shop,
+        source.code
+    ]);
+    if (!rows.length) return null;
+    const row = rows[0];
+    if (!row.product_id || row.deleted_at) {
+        await conn.execute("DELETE FROM product_sources WHERE id = ?", [
+            row.link_id
+        ]);
+        return null;
+    }
+    return row.product_id;
+};
+const upsertLink = async (conn, productId, source)=>{
+    await conn.execute(`INSERT INTO product_sources (product_id, shop, shop_code, shop_url)
+     VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE product_id = VALUES(product_id), shop_url = VALUES(shop_url)`, [
+        productId,
+        source.shop,
+        source.code,
+        source.url
+    ]);
+};
+const linkStoreProduct = async (id, body = {})=>{
+    await ensureStoreSchema();
+    const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
+    const row = await ensureProductExists(db, id);
+    const source = parseSource(body.source || body, {
+        required: true
+    });
+    const conn = await db.getConnection();
+    try {
+        await conn.beginTransaction();
+        const existing = await findLinkedProduct(conn, source);
+        if (existing && Number(existing) !== Number(row.id)) {
+            await conn.rollback();
+            throw httpError(409, `This ${source.shop} product is already linked to product ${existing}`, {
+                existing_id: existing
+            });
+        }
+        // One link per shop per product: replace an older link from the same shop.
+        await conn.execute("DELETE FROM product_sources WHERE product_id = ? AND shop = ? AND shop_code <> ?", [
+            row.id,
+            source.shop,
+            source.code, 
+        ]);
+        await upsertLink(conn, row.id, source);
+        await conn.commit();
+        return {
+            id: row.id,
+            linked: true,
+            shop: source.shop,
+            code: source.code
+        };
+    } catch (error) {
+        try {
+            await conn.rollback();
+        } catch  {
+        // already rolled back
+        }
+        throw error;
+    } finally{
+        conn.release();
+    }
+};
+const unlinkStoreProduct = async (id, body = {})=>{
+    await ensureStoreSchema();
+    const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
+    const productId = Number(id);
+    const shop = String(body.shop || "").trim().toLowerCase();
+    if (!Number.isFinite(productId) || !SHOP_RE.test(shop)) throw httpError(400, "id and shop are required");
+    const [result] = await db.execute("DELETE FROM product_sources WHERE product_id = ? AND shop = ?", [
+        productId,
+        shop, 
+    ]);
+    return {
+        id: productId,
+        removed: result.affectedRows || 0
+    };
+};
+// ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+const MAX_IMAGES = 8;
+/** Save up to 8 images; each item is {base64, ext} or a data URL string. Returns local paths. */ const saveImageList = async (images)=>{
+    const list = Array.isArray(images) ? images.slice(0, MAX_IMAGES) : [];
+    const saved = [];
+    for (const item of list){
+        const raw = typeof item === "string" ? item : item?.base64 || item?.data || "";
+        const ext = typeof item === "object" && item ? item.ext || "" : "";
+        const local = await ingestImageBase64(raw, ext);
+        if (local && !saved.includes(local)) saved.push(local);
+    }
+    return saved;
+};
+const removeSavedImages = async (paths)=>{
+    for (const p of paths || []){
+        if (!String(p).startsWith("/uploads/admin/pl-")) continue;
+        try {
+            await fs__WEBPACK_IMPORTED_MODULE_1__.promises.unlink(path__WEBPACK_IMPORTED_MODULE_2___default().join(process.cwd(), "public", p));
+        } catch  {
+        // ignore
+        }
+    }
+};
+// ---------------------------------------------------------------------------
+// Read
+// ---------------------------------------------------------------------------
+const parseJsonColumn = (value)=>{
+    if (value == null || value === "") return null;
+    if (typeof value === "object") return value;
+    try {
+        return JSON.parse(value);
+    } catch  {
+        return null;
+    }
+};
+const mapProductRow = (row, { full =false  } = {})=>{
+    const out = {
         id: row.id,
         name: row.name || "",
         slug: row.slug || "",
@@ -342,99 +519,85 @@ const mapProductRow = (row)=>({
         category_id: row.category_id == null ? null : Number(row.category_id),
         thumbnail_1: row.thumbnail_1 || "",
         image: row.thumbnail_1 || "",
-        is_active: Boolean(row.is_active)
-    });
+        is_active: Boolean(row.is_active),
+        sources: String(row.sources || "").split("|").filter(Boolean).map((part)=>{
+            const [shop, ...rest] = part.split(":");
+            return {
+                shop,
+                code: rest.join(":")
+            };
+        })
+    };
+    if (full) {
+        out.specifications = parseJsonColumn(row.specifications) || {};
+        out.photos = parseJsonColumn(row.photos) || [];
+        out.thumbnail_2 = row.thumbnail_2 || "";
+        out.short_desc = row.short_desc || "";
+    }
+    return out;
+};
+const listStoreProducts = async ({ limit =500 , offset =0 , categoryIds ="" , full =false  } = {})=>{
+    await ensureStoreSchema();
+    const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
+    const safeLimit = Math.min(Math.max(Number(limit) || 500, 1), 2000);
+    const safeOffset = Math.max(Number(offset) || 0, 0);
+    const ids = String(categoryIds || "").split(",").map((v)=>Number(v)).filter((v)=>Number.isInteger(v) && v > 0).slice(0, 200);
+    const where = [
+        "p.deleted_at IS NULL"
+    ];
+    if (ids.length) where.push(`p.category_id IN (${ids.join(",")})`);
+    const extra = full ? ", p.specifications, p.photos, p.thumbnail_2, p.short_desc" : "";
+    const [rows] = await db.query(`SELECT p.id, p.name, p.slug, p.brand, p.model, p.mpn, p.price, p.regular_price, p.stock_qty,
+            p.category_id, p.thumbnail_1, p.is_active${extra},
+            (SELECT GROUP_CONCAT(CONCAT(ps.shop, ':', ps.shop_code) SEPARATOR '|')
+               FROM product_sources ps WHERE ps.product_id = p.id) AS sources
+       FROM products p
+      WHERE ${where.join(" AND ")}
+      ORDER BY p.id ASC
+      LIMIT ${safeLimit} OFFSET ${safeOffset}`);
+    return rows.map((row)=>mapProductRow(row, {
+            full
+        }));
+};
 const ensureProductExists = async (db, id)=>{
     const productId = Number(id);
-    if (!Number.isFinite(productId) || productId <= 0) {
-        const err = new Error("Invalid product id");
-        err.status = 400;
-        throw err;
-    }
-    const [rows] = await db.execute("SELECT id, price, regular_price, stock_qty FROM products WHERE id = ? AND deleted_at IS NULL LIMIT 1", [
+    if (!Number.isFinite(productId) || productId <= 0) throw httpError(400, "Invalid product id");
+    const [rows] = await db.execute("SELECT id, price, regular_price, stock_qty, category_id FROM products WHERE id = ? AND deleted_at IS NULL LIMIT 1", [
         productId
     ]);
-    if (!rows.length) {
-        const err1 = new Error("Product not found");
-        err1.status = 404;
-        throw err1;
-    }
+    if (!rows.length) throw httpError(404, "Product not found");
     return rows[0];
 };
 const ensureCategoryExists = async (db, categoryId)=>{
     const cid = Number(categoryId);
-    if (!Number.isFinite(cid) || cid <= 0) {
-        const err = new Error("category_id is required");
-        err.status = 400;
-        throw err;
-    }
+    if (!Number.isFinite(cid) || cid <= 0) throw httpError(400, "category_id is required");
     const [rows] = await db.execute("SELECT id FROM categories WHERE id = ? AND deleted_at IS NULL LIMIT 1", [
         cid
     ]);
-    if (!rows.length) {
-        const err1 = new Error("category_id not found");
-        err1.status = 400;
-        throw err1;
-    }
+    if (!rows.length) throw httpError(400, "category_id not found");
     return cid;
 };
 const uniqueSlug = async (db, base)=>{
-    let slug = slugify(base);
-    let n = 0;
-    for(;;){
+    const slug = slugify(base);
+    for(let n = 0; n <= 500; n += 1){
         const candidate = n === 0 ? slug : `${slug}-${n}`;
-        const [rows] = await db.execute("SELECT id FROM products WHERE slug = ? AND deleted_at IS NULL LIMIT 1", [
+        const [rows] = await db.execute("SELECT id FROM products WHERE slug = ? LIMIT 1", [
             candidate
         ]);
         if (!rows.length) return candidate;
-        n += 1;
-        if (n > 500) {
-            return `${slug}-${Date.now()}`;
-        }
     }
+    return `${slug}-${Date.now()}`;
 };
-const listStoreProducts = async ({ limit =500 , offset =0  } = {})=>{
-    const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
-    const safeLimit = Math.min(Math.max(Number(limit) || 500, 1), 2000);
-    const safeOffset = Math.max(Number(offset) || 0, 0);
-    const sqlWithMpn = `SELECT id, name, slug, brand, model, mpn, price, regular_price, stock_qty,
-            category_id, thumbnail_1, is_active
-     FROM products
-     WHERE deleted_at IS NULL
-     ORDER BY id ASC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`;
-    const sqlNoMpn = `SELECT id, name, slug, brand, model, price, regular_price, stock_qty,
-            category_id, thumbnail_1, is_active
-     FROM products
-     WHERE deleted_at IS NULL
-     ORDER BY id ASC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`;
-    try {
-        const [rows] = await db.query(sqlWithMpn);
-        return rows.map(mapProductRow);
-    } catch (error) {
-        // Before migration add-price-lagbe-store.sql runs, mpn may be missing.
-        if (String(error.message || "").toLowerCase().includes("mpn")) {
-            const [rows1] = await db.query(sqlNoMpn);
-            return rows1.map((row)=>mapProductRow({
-                    ...row,
-                    mpn: null
-                }));
-        }
-        throw error;
-    }
-};
+// ---------------------------------------------------------------------------
+// Write
+// ---------------------------------------------------------------------------
 const updateStorePrice = async (id, priceInput)=>{
     const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
     const row = await ensureProductExists(db, id);
     const price = toNumber(priceInput, NaN);
-    if (!Number.isFinite(price) || price < 0) {
-        const err = new Error("price must be a non-negative number");
-        err.status = 400;
-        throw err;
-    }
+    if (!Number.isFinite(price) || price <= 0) throw httpError(400, "price must be a positive number");
     const regular = toNumber(row.regular_price);
-    const nextRegular = regular > price ? regular : Math.max(regular, price);
+    const nextRegular = Math.max(regular, price);
     await db.execute("UPDATE products SET price = ?, regular_price = ?, updated_at = NOW() WHERE id = ? AND deleted_at IS NULL", [
         price,
         nextRegular,
@@ -442,6 +605,7 @@ const updateStorePrice = async (id, priceInput)=>{
     ]);
     return {
         id: row.id,
+        old_price: toNumber(row.price),
         price,
         regular_price: nextRegular
     };
@@ -451,14 +615,11 @@ const updateStoreStock = async (id, inStock)=>{
     const row = await ensureProductExists(db, id);
     const wantInStock = Boolean(inStock);
     let nextQty = toNumber(row.stock_qty);
-    if (!wantInStock) {
-        nextQty = 0;
-    } else if (nextQty <= 0) {
-        nextQty = 1;
-    }
+    if (!wantInStock) nextQty = 0;
+    else if (nextQty <= 0) nextQty = 1;
     await db.execute("UPDATE products SET stock_qty = ?, updated_at = NOW() WHERE id = ? AND deleted_at IS NULL", [
         nextQty,
-        row.id
+        row.id, 
     ]);
     return {
         id: row.id,
@@ -467,15 +628,26 @@ const updateStoreStock = async (id, inStock)=>{
     };
 };
 const updateStoreContent = async (id, body = {})=>{
+    await ensureStoreSchema();
     const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
     const row = await ensureProductExists(db, id);
     const fields = [];
     const params = [];
+    let savedImages = [];
     if (body.name != null && String(body.name).trim()) {
         fields.push("name = ?");
-        params.push(String(body.name).trim());
+        params.push(String(body.name).trim().slice(0, 500));
     }
-    if (body.image != null || body.thumbnail_1 != null || body.image_base64 || body.imageBase64) {
+    if (body.brand != null) {
+        fields.push("brand = ?");
+        params.push(String(body.brand).trim().slice(0, 255) || null);
+    }
+    if (Array.isArray(body.images) && body.images.length) {
+        savedImages = await saveImageList(body.images);
+        if (!savedImages.length) throw httpError(400, "None of the images could be saved");
+        fields.push("thumbnail_1 = ?", "photos = ?");
+        params.push(savedImages[0], JSON.stringify(savedImages));
+    } else if (body.image != null || body.thumbnail_1 != null || body.image_base64 || body.imageBase64) {
         const img = await resolveProductImage(body);
         fields.push("thumbnail_1 = ?");
         params.push(img || null);
@@ -484,13 +656,7 @@ const updateStoreContent = async (id, body = {})=>{
         const specMap = normalizeSpecMap(body.specs ?? body.specifications);
         fields.push("specifications = ?");
         params.push(specMap ? JSON.stringify(specMap) : null);
-        if (specMap) {
-            const [prodRows] = await db.execute("SELECT category_id FROM products WHERE id = ? AND deleted_at IS NULL LIMIT 1", [
-                row.id
-            ]);
-            const cid = prodRows[0]?.category_id;
-            if (cid) await ensureCategorySpecs(db, cid, specMap);
-        }
+        if (specMap && row.category_id) await ensureCategorySpecs(db, row.category_id, specMap);
     }
     if (body.short_desc != null) {
         const desc = String(body.short_desc);
@@ -499,131 +665,141 @@ const updateStoreContent = async (id, body = {})=>{
     }
     if (body.mpn != null) {
         fields.push("mpn = ?");
-        params.push(String(body.mpn).trim() || null);
+        params.push(String(body.mpn).trim().slice(0, 120) || null);
     }
     if (body.model != null || body.sku != null || body.product_code != null) {
         fields.push("model = ?");
-        params.push(String(body.model ?? body.sku ?? body.product_code ?? "").trim() || null);
+        params.push(String(body.model ?? body.sku ?? body.product_code ?? "").trim().slice(0, 255) || null);
     }
-    if (!fields.length) {
-        const err = new Error("No updatable content fields provided");
-        err.status = 400;
-        throw err;
-    }
+    if (!fields.length) throw httpError(400, "No updatable content fields provided");
     params.push(row.id);
-    await db.execute(`UPDATE products SET ${fields.join(", ")}, updated_at = NOW() WHERE id = ? AND deleted_at IS NULL`, params);
+    try {
+        await db.execute(`UPDATE products SET ${fields.join(", ")}, updated_at = NOW() WHERE id = ? AND deleted_at IS NULL`, params);
+    } catch (error) {
+        await removeSavedImages(savedImages);
+        throw error;
+    }
+    const source = parseSource(body.source);
+    if (source) await linkStoreProduct(row.id, {
+        source
+    });
     return {
         id: row.id,
-        updated: true
+        updated: true,
+        images: savedImages.length || undefined
     };
 };
-const createStoreProduct = async (body = {})=>{
+/**
+ * Create a product from an approved shop listing.
+ * Duplicate guard, in order: same shop product (product_sources) → same MPN → same name.
+ * When a duplicate is found nothing is created and the existing id is returned.
+ */ const createStoreProduct = async (body = {})=>{
+    await ensureStoreSchema();
     const db = (0,_db__WEBPACK_IMPORTED_MODULE_3__/* .getDbPool */ .z)();
-    const name = String(body.name || "").trim();
-    if (!name) {
-        const err = new Error("name is required");
-        err.status = 400;
-        throw err;
-    }
+    const name = String(body.name || "").trim().slice(0, 500);
+    if (!name) throw httpError(400, "name is required");
     const price = toNumber(body.price, NaN);
-    if (!Number.isFinite(price) || price < 0) {
-        const err1 = new Error("price must be a non-negative number");
-        err1.status = 400;
-        throw err1;
-    }
+    if (!Number.isFinite(price) || price <= 0) throw httpError(400, "price must be a positive number");
     const categoryId = await ensureCategoryExists(db, body.category_id);
-    const mpn = String(body.mpn || "").trim();
-    const model = String(body.model || body.sku || body.product_code || "").trim();
+    const source = parseSource(body.source, {
+        required: true
+    });
+    const mpn = String(body.mpn || "").trim().slice(0, 120);
+    const model = String(body.model || body.sku || "").trim().slice(0, 255);
+    const brand = String(body.brand || "").trim().slice(0, 255);
     const specMap = normalizeSpecMap(body.specs || body.specifications);
-    const specs = specMap ? JSON.stringify(specMap) : null;
-    if (specMap) {
-        await ensureCategorySpecs(db, categoryId, specMap);
-    }
-    let brand = String(body.brand || "").trim();
-    if (!brand && specMap) {
-        brand = String(specMap["processor-brand"] || specMap.brand || "").trim();
-    }
-    const type = String(body.type || "Hardware").trim() || "Hardware";
-    // Never fall back to source_url — peer URLs must not appear on the storefront.
     const shortDescRaw = String(body.short_desc || "").trim();
     const shortDesc = isCompetitorAssetUrl(shortDescRaw) ? "" : shortDescRaw;
-    // Prefer base64 from Price Lagbe; else download remote URL into /uploads/admin.
-    const image = await resolveProductImage(body);
-    // Idempotent: same MPN or same slug → return existing id (no duplicate)
-    if (mpn) {
-        const [byMpn] = await db.execute("SELECT id FROM products WHERE mpn = ? AND deleted_at IS NULL LIMIT 1", [
-            mpn
-        ]);
-        if (byMpn.length) {
+    const type = String(body.type || "Hardware").trim().slice(0, 100) || "Hardware";
+    const regular = Math.max(body.regular_price != null ? toNumber(body.regular_price) : price, price);
+    const stockQty = body.in_stock != null ? body.in_stock ? 1 : 0 : body.stock_qty != null ? Math.max(0, toNumber(body.stock_qty)) : 1;
+    const conn = await db.getConnection();
+    let savedImages = [];
+    try {
+        await conn.beginTransaction();
+        const linked = await findLinkedProduct(conn, source);
+        if (linked) {
+            await conn.commit();
             return {
-                id: byMpn[0].id,
+                id: linked,
                 created: false,
-                matched: "mpn"
+                matched: "source"
             };
         }
-    }
-    const slug = await uniqueSlug(db, body.slug || name);
-    const [bySlug] = await db.execute("SELECT id FROM products WHERE slug = ? AND deleted_at IS NULL LIMIT 1", [
-        slug
-    ]);
-    if (bySlug.length) {
-        return {
-            id: bySlug[0].id,
-            created: false,
-            matched: "slug"
-        };
-    }
-    const stockQty = body.stock_qty != null ? Math.max(0, toNumber(body.stock_qty)) : 1;
-    const regular = body.regular_price != null ? toNumber(body.regular_price) : price;
-    const withMpnParams = [
-        name,
-        slug,
-        shortDesc || null,
-        brand || null,
-        model || null,
-        mpn || null,
-        type,
-        categoryId,
-        regular,
-        price,
-        stockQty,
-        image || null,
-        specs, 
-    ];
-    try {
-        const [result] = await db.execute(`INSERT INTO products
+        if (mpn) {
+            const [byMpn] = await conn.execute("SELECT id FROM products WHERE mpn = ? AND deleted_at IS NULL LIMIT 1", [
+                mpn
+            ]);
+            if (byMpn.length) {
+                await conn.commit();
+                return {
+                    id: byMpn[0].id,
+                    created: false,
+                    matched: "mpn"
+                };
+            }
+        }
+        const [byName] = await conn.execute("SELECT id FROM products WHERE LOWER(TRIM(name)) = LOWER(?) AND deleted_at IS NULL LIMIT 1", [
+            name
+        ]);
+        if (byName.length) {
+            await conn.commit();
+            return {
+                id: byName[0].id,
+                created: false,
+                matched: "name"
+            };
+        }
+        savedImages = await saveImageList(body.images);
+        if (!savedImages.length) throw httpError(400, "At least one product photo is required");
+        const slug = await uniqueSlug(conn, body.slug || name);
+        const [result] = await conn.execute(`INSERT INTO products
         (name, slug, short_desc, brand, model, mpn, type, category_id,
-         regular_price, price, stock_qty, is_active, is_featured, thumbnail_1, specifications)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`, withMpnParams);
-        return {
-            id: result.insertId,
-            created: true,
-            slug
-        };
-    } catch (error) {
-        if (!String(error.message || "").toLowerCase().includes("mpn")) throw error;
-        const [result1] = await db.execute(`INSERT INTO products
-        (name, slug, short_desc, brand, model, type, category_id,
-         regular_price, price, stock_qty, is_active, is_featured, thumbnail_1, specifications)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`, [
+         regular_price, price, stock_qty, is_active, is_featured, thumbnail_1, photos, specifications)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, ?)`, [
             name,
             slug,
             shortDesc || null,
             brand || null,
             model || null,
+            mpn || null,
             type,
             categoryId,
             regular,
             price,
             stockQty,
-            image || null,
-            specs, 
+            savedImages[0],
+            JSON.stringify(savedImages),
+            specMap ? JSON.stringify(specMap) : null, 
         ]);
+        await upsertLink(conn, result.insertId, source);
+        if (specMap) await ensureCategorySpecs(conn, categoryId, specMap);
+        await conn.commit();
         return {
-            id: result1.insertId,
+            id: result.insertId,
             created: true,
-            slug
+            slug,
+            images: savedImages.length
         };
+    } catch (error) {
+        try {
+            await conn.rollback();
+        } catch  {
+        // ignore
+        }
+        await removeSavedImages(savedImages);
+        if (error && error.code === "ER_DUP_ENTRY") {
+            // Another request linked the same shop product a moment ago.
+            const linked1 = await findLinkedProduct(db, source);
+            if (linked1) return {
+                id: linked1,
+                created: false,
+                matched: "source"
+            };
+        }
+        throw error;
+    } finally{
+        conn.release();
     }
 };
 

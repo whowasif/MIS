@@ -5,6 +5,8 @@ import { logAdminActivity } from '../../../../lib/server/activity-log'
 const clientIp = (req) =>
   req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || null
 
+export const config = { api: { bodyParser: { sizeLimit: '12mb' } } }
+
 export default async function handler(req, res) {
   const auth = requireStoreApiAuth(req)
   if (!auth.ok) {
@@ -16,8 +18,10 @@ export default async function handler(req, res) {
       const products = await listStoreProducts({
         limit: req.query?.limit,
         offset: req.query?.offset,
+        categoryIds: req.query?.category_ids,
+        full: req.query?.full === '1',
       })
-      return res.status(200).json({ success: true, count: products.length, products })
+      return res.status(200).json({ success: true, api_version: 2, count: products.length, products })
     }
 
     if (req.method === 'POST') {
@@ -34,6 +38,8 @@ export default async function handler(req, res) {
           created: result.created,
           matched: result.matched || null,
           name: body.name || null,
+          shop: body.source?.shop || null,
+          code: body.source?.code || null,
         }),
         ipAddress: clientIp(req),
       })
@@ -43,6 +49,7 @@ export default async function handler(req, res) {
         created: result.created,
         slug: result.slug || undefined,
         matched: result.matched || undefined,
+        images: result.images || undefined,
       })
     }
 

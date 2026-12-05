@@ -38,6 +38,7 @@ module.exports = require("path");
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "config": () => (/* binding */ config),
 /* harmony export */   "default": () => (/* binding */ handler)
 /* harmony export */ });
 /* harmony import */ var _lib_auth_require_store_api__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(5035);
@@ -47,6 +48,13 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const clientIp = (req)=>req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || null;
+const config = {
+    api: {
+        bodyParser: {
+            sizeLimit: "12mb"
+        }
+    }
+};
 async function handler(req, res) {
     const auth = (0,_lib_auth_require_store_api__WEBPACK_IMPORTED_MODULE_0__/* .requireStoreApiAuth */ .R)(req);
     if (!auth.ok) {

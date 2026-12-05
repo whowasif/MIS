@@ -5,6 +5,8 @@ import { logAdminActivity } from '../../../../../lib/server/activity-log'
 const clientIp = (req) =>
   req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || null
 
+export const config = { api: { bodyParser: { sizeLimit: '12mb' } } }
+
 export default async function handler(req, res) {
   const auth = requireStoreApiAuth(req)
   if (!auth.ok) {
